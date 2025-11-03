@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Indique MEI — Onboarding Professional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="container nav">
+    <a class="logo" href="index.html">
+      <img src="assets/logo.png" alt="Indique MEI logo" />
+      <strong>Indique MEI</strong>
+    </a>
+    <nav class="menu">
+      <a href="index.html">Início</a>
+      <a href="institucional.html">Institucional</a>
+      <a href="taxas.html">Taxas</a>
+      <a href="termos.html">Termos</a>
+      <a href="privacidade.html">Privacidade</a>
+      <a class="btn btn-primary" href="cadastro.html">Cadastre-se</a>
+    </nav>
+  </div>
+</header>
+
+<section class="section"><div class="container">
+  <span class="badge">Cadastro Profissional</span>
+  <h2>Complete seu perfil</h2>
+  <div class="grid grid-2">
+    <form id="formProf" class="form" novalidate>
+      <label>Nome profissional*<input type="text" id="nome" required></label>
+      <label>Bio*<textarea id="bio" rows="4" required placeholder="Ex.: Fotógrafo de eventos, 8 anos de experiência..."></textarea></label>
+      <div class="row"><label>Cidade*<input type="text" id="cidade" required></label><label>Bairro*<input type="text" id="bairro" required></label></div>
+      <label>Atividades (separe por vírgula)<input type="text" id="atividades" placeholder="motorista, buffet, fotografia"></label>
+      <p class="note">Portfólio (até 5 mídias) e comentários aparecem no perfil após serviços concluídos.</p>
+      <div class="cta"><button class="btn btn-primary" type="submit">Salvar perfil</button><a class="btn btn-outline" href="index.html">Cancelar</a></div>
+    </form>
+    <div class="card">
+      <h3>Recebimento</h3>
+      <p class="note">No MVP você verá simulações. Na versão completa, conectaremos seu cadastro a um parceiro de pagamentos (split 90/2/8).</p>
+      <div class="cta"><button class="btn btn-outline" type="button" onclick="alert('Integração PSP será configurada na versão completa.');">Ativar recebimentos</button></div>
+    </div>
+  </div>
+</div></section>
+<footer class="footer"><div class="container"><small>© 2025 Indique MEI Tecnologia LTDA — CNPJ 60.567.029/0001-81</small></div></footer>
+<script src="assets/app.js"></script>
+<script>
+document.getElementById('formProf').addEventListener('submit',(e)=>{
+  e.preventDefault();
+  const nome=document.getElementById('nome').value.trim();
+  const bio=document.getElementById('bio').value.trim();
+  const cidade=document.getElementById('cidade').value.trim();
+  const bairro=document.getElementById('bairro').value.trim();
+  const atividades=(document.getElementById('atividades').value||'').split(',').map(s=>s.trim()).filter(Boolean);
+  if(!nome||!bio||!cidade||!bairro){alert('Preencha os campos obrigatórios.');return;}
+  const db=loadDB(); const u=getCurrentUser()||{id:uid(),name:nome,email:(nome.replace(/\s+/g,'').toLowerCase()+'@demo.com')};
+  if(!db.users.find(x=>x.id===u.id)) db.users.push(u);
+  const prof={id:uid(),userId:u.id,bio, categories:atividades, rating:0, rating_count:0, level:'BRONZE', city:cidade, bairro:bairro, portfolio:[]};
+  db.professionals.push(prof); u.roles=Array.from(new Set([...(u.roles||[]),'PROFESSIONAL']));
+  saveDB(db); setCurrentUser(u); alert('Perfil profissional criado!'); window.location.href='dashboard_professional.html';
+});
+</script>
+</body>
+</html>

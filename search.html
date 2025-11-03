@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Indique MEI — Search</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="container nav">
+    <a class="logo" href="index.html">
+      <img src="assets/logo.png" alt="Indique MEI logo" />
+      <strong>Indique MEI</strong>
+    </a>
+    <nav class="menu">
+      <a href="index.html">Início</a>
+      <a href="institucional.html">Institucional</a>
+      <a href="taxas.html">Taxas</a>
+      <a href="termos.html">Termos</a>
+      <a href="privacidade.html">Privacidade</a>
+      <a class="btn btn-primary" href="cadastro.html">Cadastre-se</a>
+    </nav>
+  </div>
+</header>
+
+<section class="section"><div class="container">
+  <span class="badge">Busca</span>
+  <h2>Profissionais perto de você</h2>
+  <div class="card">
+    <div class="row">
+      <label>Categoria<input type="text" id="fCategoria" placeholder="ex.: fotografia, motorista"></label>
+      <label>Nível mínimo<select id="fNivel"><option value="">Qualquer</option><option>BRONZE</option><option>PRATA</option><option>OURO</option><option>ELITE</option></select></label>
+    </div>
+    <div class="cta"><button class="btn btn-primary" id="aplicar">Aplicar filtros</button></div>
+  </div>
+  <div id="lista" class="grid grid-3" style="margin-top:16px"></div>
+</div></section>
+<footer class="footer"><div class="container"><small>© 2025 Indique MEI Tecnologia LTDA — CNPJ 60.567.029/0001-81</small></div></footer>
+<script src="assets/app.js"></script>
+<script>
+function render(profs){
+  const el=document.getElementById('lista'); el.innerHTML='';
+  if(!profs.length){ el.innerHTML='<div class="card">Nenhum profissional encontrado.</div>'; return; }
+  const db=loadDB();
+  profs.forEach(p=>{
+    const user=db.users.find(u=>u.id===p.userId)||{name:'(sem nome)'};
+    const div=document.createElement('div'); div.className='card';
+    div.innerHTML='<strong>'+user.name+'</strong><br>'+p.bio+'<br>'+p.city+' • '+p.bairro+'<br>Categoria: '+(p.categories||[]).join(', ')+'<br>⭐ '+p.rating.toFixed(1)+' ('+p.rating_count+')'+
+      '<div class="cta" style="margin-top:8px"><a class="btn btn-primary" href="professional_profile.html?id='+p.id+'">Ver perfil</a> <a class="btn btn-outline" href="checkout.html?pro='+p.id+'">Contratar</a></div>';
+    el.appendChild(div);
+  });
+}
+function apply(){
+  const url=new URL(window.location.href);
+  const city=url.searchParams.get('city')||'';
+  const bairro=url.searchParams.get('bairro')||'';
+  const cat=(document.getElementById('fCategoria').value||'').trim().toLowerCase();
+  const nivel=document.getElementById('fNivel').value;
+  const db=loadDB();
+  let list=db.professionals.filter(p=>p.city.toLowerCase()===city.toLowerCase() && (bairro? p.bairro.toLowerCase()===bairro.toLowerCase(): true));
+  if(!list.length){ list=db.professionals.filter(p=>p.city.toLowerCase()===city.toLowerCase()); }
+  if(cat){ list=list.filter(p=>(p.categories||[]).some(c=>c.toLowerCase().includes(cat))); }
+  if(nivel){ list=list.filter(p=>p.level===nivel); }
+  list.sort((a,b)=>b.rating-a.rating || (b.rating_count-a.rating_count));
+  render(list);
+}
+document.getElementById('aplicar').addEventListener('click',apply);
+apply();
+</script>
+</body>
+</html>

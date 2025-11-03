@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Indique MEI — Dashboard Professional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="container nav">
+    <a class="logo" href="index.html">
+      <img src="assets/logo.png" alt="Indique MEI logo" />
+      <strong>Indique MEI</strong>
+    </a>
+    <nav class="menu">
+      <a href="index.html">Início</a>
+      <a href="institucional.html">Institucional</a>
+      <a href="taxas.html">Taxas</a>
+      <a href="termos.html">Termos</a>
+      <a href="privacidade.html">Privacidade</a>
+      <a class="btn btn-primary" href="cadastro.html">Cadastre-se</a>
+    </nav>
+  </div>
+</header>
+
+<section class="section"><div class="container">
+  <span class="badge">Painel Profissional</span>
+  <h2>Meu painel</h2>
+  <div id="info" class="card">Carregando...</div>
+</div></section>
+<footer class="footer"><div class="container"><small>© 2025 Indique MEI Tecnologia LTDA — CNPJ 60.567.029/0001-81</small></div></footer>
+<script src="assets/app.js"></script>
+<script>
+const u=getCurrentUser(); const db=loadDB(); const info=document.getElementById('info');
+if(!u){ info.innerHTML='Faça login/cadastro.'; }
+else {
+  const prof=db.professionals.find(p=>p.userId===u.id);
+  if(!prof){ info.innerHTML='Você ainda não concluiu seu cadastro profissional. <a href="onboarding_professional.html">Clique aqui</a>.'; }
+  else {
+    const meus=db.deals.filter(d=>d.professionalId===prof.id); const pagos=meus.filter(d=>d.status==='PAID').length;
+    info.innerHTML='<strong>'+(u.name||'Profissional')+'</strong><p>Nível: '+prof.level+'</p><p>Serviços concluídos: '+pagos+'</p>'+
+      '<div class="cta"><a class="btn btn-outline" href="search.html?city='+encodeURIComponent(prof.city)+'&bairro='+encodeURIComponent(prof.bairro)+'">Ver oportunidades</a></div>';
+  }
+}
+</script>
+</body>
+</html>

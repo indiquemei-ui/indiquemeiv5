@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Indique MEI — Professional Profile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="container nav">
+    <a class="logo" href="index.html">
+      <img src="assets/logo.png" alt="Indique MEI logo" />
+      <strong>Indique MEI</strong>
+    </a>
+    <nav class="menu">
+      <a href="index.html">Início</a>
+      <a href="institucional.html">Institucional</a>
+      <a href="taxas.html">Taxas</a>
+      <a href="termos.html">Termos</a>
+      <a href="privacidade.html">Privacidade</a>
+      <a class="btn btn-primary" href="cadastro.html">Cadastre-se</a>
+    </nav>
+  </div>
+</header>
+
+<section class="section"><div class="container">
+  <span class="badge">Perfil</span>
+  <div id="perfil" class="card">Carregando...</div>
+  <h2 style="margin-top:20px">Comentários (até 10)</h2>
+  <div id="comments" class="grid grid-3"></div>
+</div></section>
+<footer class="footer"><div class="container"><small>© 2025 Indique MEI Tecnologia LTDA — CNPJ 60.567.029/0001-81</small></div></footer>
+<script src="assets/app.js"></script>
+<script>
+const params=new URLSearchParams(window.location.search);const id=params.get('id');
+const db=loadDB(); const p=db.professionals.find(x=>x.id===id); const perfil=document.getElementById('perfil');
+if(!p){ perfil.textContent='Profissional não encontrado.'; }
+else {
+  const user=db.users.find(u=>u.id===p.userId)||{name:'(sem nome)'};
+  perfil.innerHTML='<strong style="font-size:20px">'+user.name+'</strong><p>'+p.bio+'</p><p>'+p.city+' • '+p.bairro+'</p><p>Categorias: '+(p.categories||[]).join(', ')+'</p><p>Nível: '+p.level+' | ⭐ '+p.rating.toFixed(1)+' ('+p.rating_count+')</p><div class="cta"><a class="btn btn-primary" href="checkout.html?pro='+p.id+'">Contratar</a></div>';
+}
+const comments=db.comments.filter(c=>c.professionalId===id).slice(-10).reverse();
+const box=document.getElementById('comments');
+if(!comments.length){ box.innerHTML='<div class="card">Ainda sem comentários.</div>'; }
+else comments.forEach(c=>{ const div=document.createElement('div'); div.className='card'; const au=db.users.find(u=>u.id===c.authorId)||{name:'Cliente'};
+  div.innerHTML='<strong>'+au.name+'</strong><br>⭐ '+c.rating+'<p>'+c.text+'</p>'; box.appendChild(div);
+});
+</script>
+</body>
+</html>

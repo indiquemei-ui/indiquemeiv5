@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Indique MEI — Checkout</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="container nav">
+    <a class="logo" href="index.html">
+      <img src="assets/logo.png" alt="Indique MEI logo" />
+      <strong>Indique MEI</strong>
+    </a>
+    <nav class="menu">
+      <a href="index.html">Início</a>
+      <a href="institucional.html">Institucional</a>
+      <a href="taxas.html">Taxas</a>
+      <a href="termos.html">Termos</a>
+      <a href="privacidade.html">Privacidade</a>
+      <a class="btn btn-primary" href="cadastro.html">Cadastre-se</a>
+    </nav>
+  </div>
+</header>
+
+<section class="section"><div class="container">
+  <span class="badge">Pagamento</span>
+  <h2>Finalizar contratação</h2>
+  <div id="info" class="card"></div>
+  <div class="card" style="margin-top:16px">
+    <h3>Método de pagamento</h3>
+    <select id="metodo">
+      <option value="PIX">Pix (à vista)</option>
+      <option value="DEBITO">Cartão de débito</option>
+      <option value="CREDITO_1X">Crédito (1x)</option>
+      <option value="CREDITO_30D">Crédito (30 dias)</option>
+      <option value="CREDITO_PARCELADO_ANTECIPADO">Crédito parcelado (antecipado)</option>
+    </select>
+    <div class="cta" style="margin-top:12px"><button class="btn btn-primary" id="pagar">Pagar</button></div>
+  </div>
+  <div id="resultado" class="card" style="margin-top:16px;display:none"></div>
+</div></section>
+<footer class="footer"><div class="container"><small>© 2025 Indique MEI Tecnologia LTDA — CNPJ 60.567.029/0001-81</small></div></footer>
+<script src="assets/app.js"></script>
+<script>
+const params=new URLSearchParams(window.location.search);const proId=params.get('pro');
+const db=loadDB(); const pro=db.professionals.find(p=>p.id===proId); const user=getCurrentUser(); const valor=30000; // R$ 300,00
+const info=document.getElementById('info');
+if(!pro||!user){ info.innerHTML='Profissional ou usuário não encontrado. Cadastre-se e escolha um profissional em "Buscar".'; }
+else { const u=db.users.find(x=>x.id===pro.userId)||{name:'Profissional'};
+  info.innerHTML='<strong>Você está contratando:</strong> '+u.name+'<br>'+pro.bio+'<br><br><strong>Valor:</strong> R$ 300,00';
+}
+document.getElementById('pagar').addEventListener('click',()=>{
+  if(!pro||!user)return;
+  const metodo=document.getElementById('metodo').value;
+  const prof=Math.round(valor*0.90); const indicador=Math.round(valor*0.02); const plataforma=valor-prof-indicador;
+  const res=document.getElementById('resultado'); res.style.display='block';
+  res.innerHTML='<h3>Pagamento concluído (simulação)</h3><p>Distribuição:</p><ul class="list"><li>Profissional: '+fmtMoney(prof)+'</li><li>Indicador: '+fmtMoney(indicador)+'</li><li>Plataforma: '+fmtMoney(plataforma)+'</li></ul><p class="note">Para parcelado, taxas variam; referência 90/2/8.</p><div class="cta"><a class="btn btn-outline" href="professional_profile.html?id='+pro.id+'">Voltar ao perfil</a></div>';
+  const dealId=uid();
+  db.deals.push({id:dealId,contractorId:user.id,professionalId:pro.id,amount_cents:valor,status:'PAID',method:metodo,created_at:Date.now()});
+  db.comments.push({id:uid(),dealId,professionalId:pro.id,authorId:user.id,rating:5,text:'Excelente serviço!',created_at:Date.now()});
+  saveDB(db);
+});
+</script>
+</body>
+</html>
